@@ -1,0 +1,42 @@
+data:
+  dataset_name: cifar100
+
+model:
+  target_acc: 0.87
+  backbone: swin
+  config_name: microsoft/swin-base-patch4-window7-224
+  exit_strategy: confidence
+  hete_coefficient: 0.0
+  highway_loss_coeff: 0.5
+  highway_type: lgvit_ln
+  homo_coefficient: 0.0
+  image_processor_name: microsoft/swin-base-patch4-window7-224
+  label_smoothing: 0.05
+  num_early_exits: 4
+  output_hidden_states: false
+  position_exits: '[2,4,14,20]'
+  threshold: 0.8
+  train_highway: true
+  train_strategy: highway_weighted+backbone
+
+training:
+  bf16: true
+  dataloader_num_workers: 24
+  dataloader_pin_memory: true
+  do_eval: true
+  do_train: true
+  eval_strategy: steps
+  gradient_accumulation_steps: 4
+  learning_rate: 1.0e-05
+  logging_steps: 100
+  logging_strategy: steps
+  lr_scheduler_type: cosine
+  max_grad_norm: 1.0
+  overwrite_output_dir: true
+  per_device_eval_batch_size: 1
+  remove_unused_columns: false
+  save_steps: 5000
+  save_strategy: steps
+  save_total_limit: 1
+  seed: 777
+  warmup_ratio: 0.05

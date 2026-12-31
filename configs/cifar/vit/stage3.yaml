@@ -1,0 +1,37 @@
+imports:
+- ./shared.yaml
+model:
+  train_strategy: highway_weighted+backbone
+  highway_distill_coeff: 0.3
+  backbone_distill_coeff: 0.5
+  freeze_backbone: false
+  freeze_backbone_keep_layernorm: false
+  backbone_freeze_epoch: 0
+  target_acc: 0.87
+  model_name_or_path: out/train/cifar100/vit/stage1_fp/<stage1-run>
+
+training:
+  report_to: none
+  run_name: mpq_search
+  per_device_train_batch_size: 64
+  gradient_accumulation_steps: 4
+  num_train_epochs: 100
+
+quant:
+  mpq_bits_min_bits: 3
+  mpq_bits_max_bits: 6
+  mpq_bits_target_average: 4.0
+  mpq_rounds: 10
+  mpq_start_round: 0
+  quantization_approach: erq
+  w_bits: 4
+  a_bits: 4
+  mpq: false
+  full_model_distillation: true
+  calib_batch_size: 256
+  coe: 10000
+  re_quantize_behavior: fp_anchor
+  reparam: true
+  quantized_model_ckpt: out/train/cifar100/vit/stage2_spq/<stage2-run>/step_1_4w_4a_mpq_false/model.safetensors
+  quantized_model_w_bits: 4
+  quantized_model_a_bits: 4

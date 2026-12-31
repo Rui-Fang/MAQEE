@@ -1,0 +1,27 @@
+imports:
+- ./shared.yaml
+
+model:
+  model_name_or_path: out/train/cifar100/vit/stage2_spq/<stage2-run>/step_1_4w_4a_mpq_false
+  teacher_model_ckpt: out/train/cifar100/vit/stage1_fp/<stage1-run>
+  target_acc: 0.87
+
+training:
+  report_to: none
+  run_name: infer
+  do_train: false
+  output_dir: out/eval
+
+quant:
+  quantization_approach: erq
+  w_bits: 4
+  a_bits: 4
+  mpq: false
+  full_model_distillation: true
+  calib_batch_size: 256
+  coe: 10000
+  re_quantize_behavior: fp_anchor
+  reparam: true
+  quantized_model_ckpt: out/train/cifar100/vit/stage2_spq/<stage2-run>/step_1_4w_4a_mpq_false/model.safetensors
+  quantized_model_w_bits: 4
+  quantized_model_a_bits: 4

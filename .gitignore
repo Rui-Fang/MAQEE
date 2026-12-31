@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[oc]
+.pytest_cache/
+.ruff_cache/
+build/
+dist/
+wheels/
+*.egg-info/
+
+# Environments & editors
+.env
+.env.*
+.venv/
+.vscode/
+
+# Artifacts, caches, and outputs
+out/
+out*/
+checkpoints/
+hf_cache/
+saved_models/
+*.pt
+*.pth
+*.safetensors

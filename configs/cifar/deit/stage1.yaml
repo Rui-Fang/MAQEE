@@ -1,0 +1,18 @@
+imports:
+- ./shared.yaml
+model:
+  label_smoothing: 0.05
+  model_name_or_path: facebook/deit-base-distilled-patch16-224
+  highway_distill_coeff: 0.3
+  backbone_distill_coeff: 0.5
+  freeze_backbone: false
+training:
+  report_to: none
+  run_name: stage1_fp
+  output_dir: out/train
+  num_train_epochs: 150
+  per_device_train_batch_size: 128
+  gradient_accumulation_steps: 2
+  eval_steps: 1000
+  optim: adamw_torch_fused
+  dataloader_persistent_workers: true

@@ -1,0 +1,59 @@
+imports:
+- ./shared.yaml
+model:
+  model_name_or_path: out/train/imagenet/vit/stage1_fp/<stage1-run>
+  highway_distill_coeff: 0.3
+  backbone_distill_coeff: 0.5
+  freeze_backbone: false
+  freeze_backbone_keep_layernorm: false
+  target_acc: 0.79
+  early_stopping_patience: 3
+  early_stopping_threshold_min: 0.6
+  early_stopping_threshold_max: 1.0
+  early_stopping_threshold_steps: 21
+  local_torch_compile: true
+  local_torch_compile_mode: reduce-overhead
+  local_torch_compile_cudagraphs: false
+  local_torch_compile_teacher: true
+  local_torch_compile_scope: blocks
+  trainable_weight_quant_cache: true
+  teacher_distill_interval: 2
+
+training:
+  report_to: none
+  run_name: mpq_search
+  num_train_epochs: 10
+  per_device_train_batch_size: 256
+  gradient_accumulation_steps: 1
+  eval_steps: 2500
+  save_steps: 1000
+  auto_find_batch_size: false
+  torch_compile: false
+  dataloader_num_workers: 16
+  dataloader_prefetch_factor: 2
+  dataloader_persistent_workers: true
+  eval_dataloader_num_workers: 8
+  eval_dataloader_prefetch_factor: 2
+  eval_dataloader_persistent_workers: false
+
+quant:
+  mpq_bits_min_bits: 3
+  mpq_bits_max_bits: 6
+  mpq_bits_target_average: 4.0
+  mpq_rounds: 10
+  mpq_start_round: 0
+  quantization_approach: erq
+  w_bits: 4
+  a_bits: 4
+  mpq: false
+  w_precision_distribution: 4,4,4,4,4,4,4,4,4,4,4,4
+  a_precision_distribution: 4,4,4,4,4,4,4,4,4,4,4,4
+  full_model_distillation: true
+  calib_batch_size: 256
+  coe: 10000
+  re_quantize_behavior: fp_anchor
+  reparam: true
+  quantized_model_ckpt: out/train/imagenet/vit/stage2_spq/<stage2-run>/step_1_4w_4a_mpq_false/model.safetensors
+  quantized_model_w_bits: 4
+  quantized_model_a_bits: 4
+  mpq_run_fp_sanity: false

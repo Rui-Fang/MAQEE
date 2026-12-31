@@ -1,0 +1,75 @@
+imports:
+- ./shared.yaml
+
+model:
+  backbone: ViT
+  highway_type: linear
+  train_strategy: highway_weighted+backbone
+  num_early_exits: 4
+  position_exits: '[4,6,8,10]'
+  threshold: 0.9
+  label_smoothing: 0.05
+  config_name: google/vit-base-patch16-224-in21k
+  image_processor_name: google/vit-base-patch16-224-in21k
+  ignore_mismatched_sizes: true
+  model_name_or_path: edumunozsala/vit_base-224-in21k-ft-cifar100
+  teacher_model_ckpt: null
+  freeze_backbone: false
+
+training:
+  report_to: none
+  run_name: mcqueen_erq_vit_cifar100
+  output_dir: out/train
+  do_train: true
+  do_eval: true
+  per_device_train_batch_size: 256
+  per_device_eval_batch_size: 256
+  gradient_accumulation_steps: 1
+  learning_rate: 1.0e-5
+  weight_decay: 0.01
+  warmup_ratio: 0.05
+  lr_scheduler_type: cosine
+  max_grad_norm: 1.0
+  logging_strategy: steps
+  logging_steps: 50
+  eval_strategy: 'no'
+  save_strategy: epoch
+  save_total_limit: 1
+  optim: adamw_torch
+  dataloader_num_workers: 16
+  dataloader_persistent_workers: true
+  bf16: true
+
+quant:
+  quantization_approach: erq
+  w_bits: 8
+  a_bits: 8
+  mpq: false
+  w_precision_distribution: 8,8,8,8,8,8,8,8,8,8,8,8
+  a_precision_distribution: 8,8,8,8,8,8,8,8,8,8,8,8
+  calib_batch_size: 256
+  calib_size: 256
+  activation_cache_in_memory: true
+  reparam: true
+  full_model_distillation: false
+  mcqueen_enabled: true
+  mcqueen_min_bits: 2.0
+  mcqueen_max_bits: 8.0
+  mcqueen_target_bits: 4.0
+  mcqueen_budget_start_bits: 4.0
+  mcqueen_budget_warmup_ratio: 0.0
+  mcqueen_budget_tighten_ratio: 1.0
+  mcqueen_bops_gamma: 0.25
+  mcqueen_bops_gamma_lr: 5.0e-2
+  mcqueen_bops_gamma_max: 100.0
+  mcqueen_bops_rho: 0.25
+  mcqueen_precision_lr: 3.0e-3
+  mcqueen_constant_precision_lr: true
+  mcqueen_search_budget_tolerance: 0.05
+  mcqueen_exit_loss_coeff: 1.0
+  mcqueen_gradient_masking: true
+  mcqueen_gradient_mask_interval: 1
+  mcqueen_patience: 2
+  mcqueen_ee_epochs: 20
+  mcqueen_search_epochs: 20
+  mcqueen_finetune_epochs: 10

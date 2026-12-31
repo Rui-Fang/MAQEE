@@ -1,0 +1,42 @@
+data:
+  dataset_name: cifar100
+model:
+  backbone: DeiT
+  highway_type: lgvit_ln
+  teacher_model_ckpt: <deit-cifar100-teacher>
+  target_acc: 0.87
+  backbone_distill_coeff: 0.5
+  config_name: facebook/deit-base-distilled-patch16-224
+  exit_strategy: confidence
+  hete_coefficient: 0.0
+  highway_loss_coeff: 0.5
+  homo_coefficient: 0.0
+  ignore_mismatched_sizes: true
+  image_processor_name: facebook/deit-base-distilled-patch16-224
+  label_smoothing: 0.05
+  num_early_exits: 4
+  output_hidden_states: false
+  position_exits: '[4,6,8,10]'
+  threshold: 0.8
+  train_highway: true
+  train_strategy: highway_weighted+backbone
+training:
+  bf16: true
+  dataloader_num_workers: 24
+  dataloader_pin_memory: true
+  do_eval: true
+  do_train: true
+  eval_strategy: steps
+  learning_rate: 1.0e-05
+  logging_steps: 100
+  logging_strategy: steps
+  lr_scheduler_type: cosine
+  max_grad_norm: 1.0
+  overwrite_output_dir: true
+  per_device_eval_batch_size: 1
+  remove_unused_columns: false
+  save_steps: 5000
+  save_strategy: steps
+  save_total_limit: 1
+  seed: 777
+  warmup_ratio: 0.05

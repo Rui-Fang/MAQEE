@@ -1,0 +1,44 @@
+imports:
+- ./shared.yaml
+model:
+  model_name_or_path: out/train/imagenet/vit_large/stage1_fp/<stage1-run>
+  highway_distill_coeff: 0.3
+  backbone_distill_coeff: 0.5
+  freeze_backbone: false
+  freeze_backbone_keep_layernorm: false
+  backbone_freeze_epoch: 1
+  target_acc: 0.79
+
+training:
+  report_to: none
+  run_name: mpq_search
+  num_train_epochs: 5
+  per_device_train_batch_size: 64
+  gradient_accumulation_steps: 4
+  eval_steps: 2500
+  save_steps: 2500
+  auto_find_batch_size: true
+  torch_compile: false
+
+quant:
+  mpq_bits_min_bits: 3
+  mpq_bits_max_bits: 6
+  mpq_bits_target_average: 4.0
+  mpq_rounds: 10
+  mpq_start_round: 0
+  quantization_approach: erq
+  w_bits: 4
+  a_bits: 4
+  mpq: false
+  w_precision_distribution: 4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4
+  a_precision_distribution: 4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4
+  full_model_distillation: true
+  calib_batch_size: 256
+  coe: 10000
+  re_quantize_behavior: fp_anchor
+  reparam: true
+  quantized_model_ckpt: out/train/imagenet/vit_large/stage2_spq/<stage2-run>/step_1_4w_4a_mpq_false/model.safetensors
+  quantized_model_w_bits: 4
+  quantized_model_a_bits: 4
+  use_layer_bank: false
+  layer_bank_path: null

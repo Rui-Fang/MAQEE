@@ -1,0 +1,56 @@
+imports:
+- ./shared.yaml
+
+model:
+  backbone: ViT
+  highway_type: linear
+  train_strategy: highway_weighted+backbone
+  num_early_exits: 4
+  position_exits: '[4,6,8,10]'
+  threshold: 0.9
+  config_name: google/vit-base-patch16-224-in21k
+  image_processor_name: google/vit-base-patch16-224-in21k
+  model_name_or_path: out/train/cifar100/vit/mcqueen/<mcqueen-run>/fp_ee
+  teacher_model_ckpt: null
+  freeze_backbone: true
+
+training:
+  report_to: none
+  run_name: quee_erq_vit_cifar100
+  output_dir: out/train
+  do_train: true
+  do_eval: true
+  per_device_train_batch_size: 128
+  per_device_eval_batch_size: 256
+  dataloader_num_workers: 8
+  dataloader_persistent_workers: true
+  bf16: true
+
+quant:
+  quantization_approach: erq
+  w_bits: 5
+  a_bits: 5
+  mpq: false
+  w_precision_distribution: 5,5,5,5,5,5,5,5,5,5,5,5
+  a_precision_distribution: 5,5,5,5,5,5,5,5,5,5,5,5
+  calib_batch_size: 128
+  calib_size: 128
+  activation_cache_in_memory: true
+  reparam: true
+  full_model_distillation: false
+  quee_enabled: true
+  quee_bit_levels: 3,4,5
+  quee_num_clusters: 70
+  quee_kmeans_n_init: 10
+  quee_kmeans_max_iter: 50
+  quee_cluster_samples: 600
+  quee_predictor_train_samples: 5000
+  quee_predictor_epochs: 20
+  quee_predictor_lr: 1.0e-3
+  quee_predictor_weight_decay: 1.0e-4
+  quee_predictor_validation_fraction: 0.1
+  quee_predictor_early_stopping_patience: 3
+  quee_path_embedding_dim: 8
+  quee_hidden_dim: 32
+  quee_max_paths: 50
+  quee_cost_lambdas: 0,0.01,0.03,0.05,0.1,0.2,0.3,0.5,0.8,1,1.5,2,3,5,8,10

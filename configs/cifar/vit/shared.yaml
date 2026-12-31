@@ -1,0 +1,47 @@
+data:
+  dataset_name: cifar100
+
+model:
+  target_acc: 0.87
+  backbone: ViT
+  backbone_distill_coeff: 0.5
+  exit_strategy: confidence
+  hete_coefficient: 0.0
+  highway_loss_coeff: 0.5
+  highway_type: lgvit_ln
+  homo_coefficient: 0.0
+  ignore_mismatched_sizes: true
+  label_smoothing: 0.05
+  num_early_exits: 4
+  output_hidden_states: false
+  position_exits: '[4,6,8,10]'
+  threshold: 0.8
+  train_highway: true
+  train_strategy: highway_weighted+backbone
+  config_name: google/vit-base-patch16-224-in21k
+  image_processor_name: google/vit-base-patch16-224-in21k
+  teacher_model_ckpt: edumunozsala/vit_base-224-in21k-ft-cifar100
+
+training:
+  bf16: true
+  dataloader_num_workers: 24
+  dataloader_pin_memory: true
+  do_eval: true
+  do_train: true
+  learning_rate: 1.0e-05
+  logging_steps: 100
+  logging_strategy: steps
+  lr_scheduler_type: cosine
+  max_grad_norm: 1.0
+  output_dir: out/train
+  overwrite_output_dir: true
+  per_device_eval_batch_size: 1
+  remove_unused_columns: false
+  eval_strategy: steps
+  eval_steps: 5000
+  save_strategy: steps
+  save_steps: 5000
+  save_total_limit: 1
+  seed: 777
+  warmup_ratio: 0.05
+  optim: adamw_torch

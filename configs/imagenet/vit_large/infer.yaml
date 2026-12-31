@@ -1,0 +1,28 @@
+imports:
+- ./shared.yaml
+
+model:
+  model_name_or_path: out/train/imagenet/vit_large/stage2_spq/<stage2-run>/step_1_4w_4a_mpq_false
+  target_acc: 0.79
+
+training:
+  report_to: none
+  run_name: infer
+  do_train: false
+  output_dir: out/eval
+
+quant:
+  quantization_approach: erq
+  w_bits: 4
+  a_bits: 4
+  mpq: false
+  w_precision_distribution: 4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4
+  a_precision_distribution: 4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4
+  full_model_distillation: true
+  calib_batch_size: 256
+  coe: 10000
+  re_quantize_behavior: fp_anchor
+  reparam: true
+  quantized_model_ckpt: out/train/imagenet/vit_large/stage2_spq/<stage2-run>/step_1_4w_4a_mpq_false/model.safetensors
+  quantized_model_w_bits: 4
+  quantized_model_a_bits: 4

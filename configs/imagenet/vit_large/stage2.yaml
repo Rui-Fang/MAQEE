@@ -1,0 +1,36 @@
+imports:
+- ./shared.yaml
+model:
+  model_name_or_path: out/train/imagenet/vit_large/stage1_fp/<stage1-run>
+  highway_distill_coeff: 1.0
+  freeze_backbone: true
+  backbone_freeze_epoch: null
+training:
+  report_to: none
+  run_name: erq_spq
+  num_train_epochs: 100
+  per_device_train_batch_size: 256
+  gradient_accumulation_steps: 1
+  eval_steps: 5000
+  save_steps: 5000
+  optim: adamw_torch
+quant:
+  quantization_approach: erq
+  w_bits: 4
+  a_bits: 4
+  mpq: false
+  w_precision_distribution: 4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4
+  a_precision_distribution: 4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4
+  full_model_distillation: true
+  calib_batch_size: 256
+  coe: 10000
+  re_quantize_behavior: fp_anchor
+  reparam: true
+  quantized_model_ckpt: null
+  quantized_model_w_bits: null
+  quantized_model_a_bits: null
+  stages:
+  - w_bits: 4
+    a_bits: 4
+    mpq: false
+  activation_cache_in_memory: true
